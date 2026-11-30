@@ -6,7 +6,6 @@ use App\Models\AcademicYear;
 use App\Models\DeliberationPv;
 use App\Models\Level;
 use App\Models\Program;
-use App\Models\Semester;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Storage;
@@ -18,7 +17,6 @@ class DemoPvSeeder extends Seeder
         $year    = AcademicYear::where('is_active', true)->firstOrFail();
         $ig      = Program::where('code', 'IG')->firstOrFail();
         $l3      = Level::where('code', 'L3')->firstOrFail();
-        $s3      = Semester::where('code', 'S3')->firstOrFail();
         $cdIg    = User::where('role', 'cd')->where('program_id', $ig->id)->firstOrFail();
 
         $pdf = <<<PDF
@@ -48,21 +46,18 @@ PDF;
         $pvs = [
     [
         'level_code'    => 'L2',
-        'semester_code' => 'S3',
         'class_name'    => 'L2 IG A',
         'specialty'     => null,
         'file'          => 'pvs/demo_l2.pdf',
     ],
     [
         'level_code'    => 'L3',
-        'semester_code' => 'S5',
         'class_name'    => 'L3 IG-ARI A',
         'specialty'     => 'ARI',
         'file'          => 'pvs/demo_ari.pdf',
     ],
     [
         'level_code'    => 'L3',
-        'semester_code' => 'S5',
         'class_name'    => 'L3 IG-AIP A',
         'specialty'     => 'AIP',
         'file'          => 'pvs/demo_aip.pdf',
@@ -77,7 +72,6 @@ PDF;
                     'academic_year_id' => $year->id,
                     'program_id'       => $ig->id,
                     'level_id'         => $l3->id,
-                    'semester_id'      => $s3->id,
                     'class_name'       => $data['class_name'],
                 ],
                 [

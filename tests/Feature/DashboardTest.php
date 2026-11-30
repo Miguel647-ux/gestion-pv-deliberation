@@ -6,12 +6,10 @@ use App\Models\AcademicYear;
 use App\Models\DeliberationPv;
 use App\Models\Level;
 use App\Models\Program;
-use App\Models\Semester;
 use App\Models\User;
 use Database\Seeders\AcademicYearSeeder;
 use Database\Seeders\LevelSeeder;
 use Database\Seeders\ProgramSeeder;
-use Database\Seeders\SemesterSeeder;
 use Database\Seeders\UserSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -29,7 +27,6 @@ class DashboardTest extends TestCase
     private Program $fc;
     private AcademicYear $year;
     private Level $l2;
-    private Semester $s3;
 
     protected function setUp(): void
     {
@@ -39,7 +36,6 @@ class DashboardTest extends TestCase
             AcademicYearSeeder::class,
             ProgramSeeder::class,
             LevelSeeder::class,
-            SemesterSeeder::class,
             UserSeeder::class,
         ]);
 
@@ -49,7 +45,6 @@ class DashboardTest extends TestCase
         $this->ig = Program::where('code', 'IG')->firstOrFail();
         $this->fc = Program::where('code', 'GFC')->firstOrFail();
         $this->l2 = Level::where('code', 'L2')->firstOrFail();
-        $this->s3 = Semester::where('code', 'S3')->firstOrFail();
 
         $this->da = User::where('role', 'da')->firstOrFail();
         $this->cdIg = User::where('role', 'cd')->where('program_id', $this->ig->id)->firstOrFail();
@@ -65,7 +60,6 @@ class DashboardTest extends TestCase
             'academic_year_id' => $this->year->id,
             'program_id' => $program->id,
             'level_id' => $this->l2->id,
-            'semester_id' => $this->s3->id,
             'class_name' => $className,
             'deliberation_date' => '2026-07-01',
             'file_path' => $stored,

@@ -17,7 +17,6 @@ return new class extends Migration
 $table->foreignId('academic_year_id')->constrained()->restrictOnDelete();
 $table->foreignId('program_id')->constrained()->restrictOnDelete();
 $table->foreignId('level_id')->constrained()->restrictOnDelete();
-$table->foreignId('semester_id')->constrained()->restrictOnDelete();
 
 $table->string('class_name');              // ex. « L3 IG-ARI A »
 $table->string('specialty')->nullable();   // 'ARI' | 'AIP' | null
@@ -35,7 +34,7 @@ $table->timestamp('archived_at')->nullable();
 $table->timestamps();
 
 $table->unique(
-    ['academic_year_id', 'program_id', 'level_id', 'semester_id', 'class_name'],
+    ['academic_year_id', 'program_id', 'level_id', 'class_name'],
     'pvs_class_unique'
 );
 $table->index(['program_id', 'status']);

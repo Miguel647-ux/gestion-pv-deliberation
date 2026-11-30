@@ -8,7 +8,6 @@ use App\Models\User;
 use Database\Seeders\AcademicYearSeeder;
 use Database\Seeders\LevelSeeder;
 use Database\Seeders\ProgramSeeder;
-use Database\Seeders\SemesterSeeder;
 use Database\Seeders\UserSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -28,7 +27,6 @@ class AdminTest extends TestCase
             AcademicYearSeeder::class,
             ProgramSeeder::class,
             LevelSeeder::class,
-            SemesterSeeder::class,
             UserSeeder::class,
         ]);
 

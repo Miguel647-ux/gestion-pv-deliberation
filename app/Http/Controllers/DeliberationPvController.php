@@ -9,7 +9,6 @@ use App\Models\AuditLog;
 use App\Models\DeliberationPv;
 use App\Models\Level;
 use App\Models\Program;
-use App\Models\Semester;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -25,14 +24,13 @@ class DeliberationPvController extends Controller
 
         $query = DeliberationPv::query()
             ->visibleTo($user)
-            ->with(['academicYear', 'program', 'level', 'semester', 'creator'])
+            ->with(['academicYear', 'program', 'level', 'creator'])
             ->when($request->filled('class_name'), function ($q) use ($request) {
                 $q->where('class_name', 'like', '%' . $request->string('class_name')->trim() . '%');
             })
             ->when($request->filled('academic_year_id'), fn ($q) => $q->where('academic_year_id', $request->integer('academic_year_id')))
             ->when($request->filled('program_id'), fn ($q) => $q->where('program_id', $request->integer('program_id')))
             ->when($request->filled('level_id'), fn ($q) => $q->where('level_id', $request->integer('level_id')))
-            ->when($request->filled('semester_id'), fn ($q) => $q->where('semester_id', $request->integer('semester_id')))
             ->when($request->filled('specialty'), fn ($q) => $q->where('specialty', $request->string('specialty')))
             ->when($request->filled('status'), fn ($q) => $q->where('status', $request->string('status')))
             ->latest();
@@ -43,15 +41,13 @@ class DeliberationPvController extends Controller
             'pvs' => $pvs,
             'filters' => $request->only([
                 'class_name', 'academic_year_id', 'program_id',
-                'level_id', 'semester_id', 'specialty', 'status',
+                'level_id', 'specialty', 'status',
             ]),
             'programs' => Program::orderBy('name')->get(),
             'academicYears' => AcademicYear::orderByDesc('id')->get(),
             'levels' => Level::orderBy('id')->get(),
-            'semesters' => Semester::orderBy('id')->get(),
             'specialties' => DeliberationPv::SPECIALTIES_IG,
             'statuses' => DeliberationPv::STATUSES,
-            'levelSemesters' => DeliberationPv::LEVEL_SEMESTERS,
             'canCreate' => $user->can('create', DeliberationPv::class),
         ]);
     }
@@ -64,9 +60,7 @@ class DeliberationPvController extends Controller
             'programs' => Program::orderBy('name')->get(),
             'academicYears' => AcademicYear::orderByDesc('id')->get(),
             'levels' => Level::orderBy('id')->get(),
-            'semesters' => Semester::orderBy('id')->get(),
             'specialties' => DeliberationPv::SPECIALTIES_IG,
-            'levelSemesters' => DeliberationPv::LEVEL_SEMESTERS,
         ]);
     }
 
@@ -93,13 +87,12 @@ class DeliberationPvController extends Controller
                 $exists = DeliberationPv::where('academic_year_id', $data['academic_year_id'])
             ->where('program_id', $programId)
             ->where('level_id', $data['level_id'])
-            ->where('semester_id', $data['semester_id'])
             ->where('class_name', $className)
             ->exists();
 
         if ($exists) {
             throw ValidationException::withMessages([
-                'items' => "Un PV existe déjà pour la classe « $className » dans cette année/filière/niveau/semestre.",
+                'items' => "Un PV existe déjà pour la classe « $className » dans cette année/filière/niveau.",
             ]);
         }
                 /** @var \Illuminate\Http\UploadedFile $uploadedFile */
@@ -110,7 +103,6 @@ class DeliberationPvController extends Controller
                     'academic_year_id' => $data['academic_year_id'],
                     'program_id' => $programId,
                     'level_id' => $data['level_id'],
-                    'semester_id' => $data['semester_id'],
                     'class_name' => trim($item['class_name']),
                     'specialty' => $specialty,
                     'deliberation_date' => $data['deliberation_date'],
@@ -142,7 +134,7 @@ class DeliberationPvController extends Controller
 
         $this->logAction($request->user()->id, AuditLog::ACTION_VIEWED, $pv);
 
-        $pv->load(['academicYear', 'program', 'level', 'semester', 'creator']);
+        $pv->load(['academicYear', 'program', 'level', 'creator']);
 
         return view('pvs.show', [
             'pv' => $pv,
@@ -161,9 +153,7 @@ class DeliberationPvController extends Controller
             'programs' => Program::orderBy('name')->get(),
             'academicYears' => AcademicYear::orderByDesc('id')->get(),
             'levels' => Level::orderBy('id')->get(),
-            'semesters' => Semester::orderBy('id')->get(),
             'specialties' => DeliberationPv::SPECIALTIES_IG,
-            'levelSemesters' => DeliberationPv::LEVEL_SEMESTERS,
         ]);
     }
 
@@ -186,7 +176,6 @@ class DeliberationPvController extends Controller
             'academic_year_id' => $data['academic_year_id'],
             'program_id' => $programId,
             'level_id' => $data['level_id'],
-            'semester_id' => $data['semester_id'],
             'class_name' => trim($data['class_name']),
             'specialty' => $specialty,
             'deliberation_date' => $data['deliberation_date'],
