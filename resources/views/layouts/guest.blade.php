@@ -7,25 +7,21 @@
 
         <title>{{ config('app.name', 'ENEAM PV Archive') }}</title>
 
-        <!-- Fonts (Google Fonts – Public Sans + Source Serif 4) -->
+        <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
         <!-- Scripts & Styles -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="bg-login-canvas font-sans text-login-ink antialiased min-h-screen flex flex-col items-center justify-between">
-
-        <!-- Zone centrale -->
+    <body class="bg-[#F5F7FA] font-sans text-slate-900 antialiased min-h-screen flex flex-col items-center justify-between">
         <div class="flex-1 flex items-center justify-center w-full px-4 py-8">
             {{ $slot }}
         </div>
 
-        <!-- Pied de page discret -->
-        <footer class="w-full py-4 text-center text-[12px] text-login-muted select-none">
-            ENEAM PV Archive
+        <footer class="w-full py-4 text-center text-[12px] text-slate-500 select-none">
+            ENEAM PV Archive — Copyright © {{ date('Y') }} ENEAM
         </footer>
-
     </body>
 </html>

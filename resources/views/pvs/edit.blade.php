@@ -1,41 +1,28 @@
 <x-app-layout>
-    <div class="max-w-[900px] mx-auto px-margin py-space-lg w-full">
-        <!-- Back Navigation -->
-        <div class="mb-space-md flex items-center">
+    <div class="max-w-[900px] mx-auto w-full space-y-6">
+        <!-- Back Navigation & Header -->
+        <div>
             <a
                 href="{{ route('pvs.show', $pv) }}"
-                class="inline-flex items-center gap-space-xs text-secondary hover:text-primary transition-colors font-label-md text-label-md"
+                class="inline-flex items-center gap-1.5 text-[13px] font-medium text-slate-500 hover:text-[#1438B8] transition-colors mb-2"
             >
-                <svg class="w-4 h-4 text-secondary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
                 </svg>
                 <span>Retour au PV</span>
             </a>
-        </div>
-
-        <!-- Page Header -->
-        <div class="pb-space-lg border-b border-outline-variant mb-space-lg">
-            <div class="flex items-center gap-space-sm text-outline font-label-sm text-label-sm mb-1">
-                <span>Archives</span>
-                <span>/</span>
-                <span>Procès-verbaux</span>
-                <span>/</span>
-                <span>{{ $pv->class_name }}</span>
-                <span>/</span>
-                <span class="text-on-surface">Modification</span>
-            </div>
-            <h1 class="font-serif text-[32px] font-semibold text-on-surface tracking-tight leading-tight">
+            <h1 class="text-[22px] font-bold text-slate-900 tracking-tight">
                 Modifier le procès-verbal
             </h1>
-            <p class="font-body-md text-body-md text-secondary mt-1">
+            <p class="text-[13px] text-slate-500 mt-0.5">
                 Mise à jour des métadonnées ou remplacement du fichier scanné pour la classe {{ $pv->class_name }}.
             </p>
         </div>
 
         <!-- Global Errors -->
         @if ($errors->any())
-            <div class="mb-space-lg p-space-md bg-error-container text-on-error-container border border-error rounded text-body-sm">
-                <div class="font-medium mb-1">Veuillez corriger les erreurs ci-dessous :</div>
+            <div class="p-4 bg-red-50 text-red-800 border border-red-200 rounded-2xl text-[13px]">
+                <div class="font-semibold mb-1">Veuillez corriger les erreurs ci-dessous :</div>
                 <ul class="list-disc pl-5 space-y-1">
                     @foreach ($errors->all() as $error)
                         <li>{{ $error }}</li>
@@ -48,16 +35,16 @@
             method="POST"
             action="{{ route('pvs.update', $pv) }}"
             enctype="multipart/form-data"
-            class="space-y-space-xl"
+            class="space-y-6"
         >
             @csrf
             @method('PUT')
 
-            <div class="space-y-space-md bg-surface-container-lowest border border-outline-variant rounded p-space-lg">
+            <section class="bg-white rounded-2xl border border-slate-100 shadow-[0_1px_4px_rgba(15,23,42,0.04)] p-6 space-y-5">
                 <!-- Class Name -->
-                <div class="flex flex-col gap-1">
-                    <label for="class_name" class="text-label-md font-label-md text-on-surface font-medium">
-                        Nom de la classe <span class="text-error">*</span>
+                <div class="flex flex-col gap-1.5">
+                    <label for="class_name" class="text-[13px] font-medium text-slate-700">
+                        Nom de la classe <span class="text-red-500">*</span>
                     </label>
                     <input
                         type="text"
@@ -66,22 +53,22 @@
                         required
                         value="{{ old('class_name', $pv->class_name) }}"
                         placeholder="Ex. L3 IG-ARI A"
-                        class="w-full h-10 px-3 bg-surface-container-lowest border border-outline-variant rounded font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-primary transition-colors"
+                        class="w-full h-10 px-3 bg-white border border-slate-200 rounded-lg text-[13px] text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#1438B8]/20 focus:border-[#1438B8] transition-colors"
                     >
                     <x-input-error :messages="$errors->get('class_name')" class="mt-1" />
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-space-md pt-space-xs">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
                     <!-- Academic Year -->
-                    <div class="flex flex-col gap-1">
-                        <label for="academic_year_id" class="text-label-md font-label-md text-on-surface font-medium">
-                            Année académique <span class="text-error">*</span>
+                    <div class="flex flex-col gap-1.5">
+                        <label for="academic_year_id" class="text-[13px] font-medium text-slate-700">
+                            Année académique <span class="text-red-500">*</span>
                         </label>
                         <select
                             name="academic_year_id"
                             id="academic_year_id"
                             required
-                            class="w-full h-10 px-3 bg-surface-container-lowest border border-outline-variant rounded font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-primary transition-colors cursor-pointer"
+                            class="w-full h-10 px-3 bg-white border border-slate-200 rounded-lg text-[13px] text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#1438B8]/20 focus:border-[#1438B8] transition-colors cursor-pointer"
                         >
                             @foreach($academicYears as $year)
                                 <option value="{{ $year->id }}" @selected(old('academic_year_id', $pv->academic_year_id) == $year->id)>
@@ -93,16 +80,16 @@
                     </div>
 
                     <!-- Program -->
-                    <div class="flex flex-col gap-1">
-                        <label for="program_id" class="text-label-md font-label-md text-on-surface font-medium">
-                            Filière <span class="text-error">*</span>
+                    <div class="flex flex-col gap-1.5">
+                        <label for="program_id" class="text-[13px] font-medium text-slate-700">
+                            Filière <span class="text-red-500">*</span>
                         </label>
                         @if(Auth::user()->isDa())
                             <select
                                 name="program_id"
                                 id="program_id"
                                 required
-                                class="w-full h-10 px-3 bg-surface-container-lowest border border-outline-variant rounded font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-primary transition-colors cursor-pointer"
+                                class="w-full h-10 px-3 bg-white border border-slate-200 rounded-lg text-[13px] text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#1438B8]/20 focus:border-[#1438B8] transition-colors cursor-pointer"
                             >
                                 @foreach($programs as $prog)
                                     <option value="{{ $prog->id }}" @selected(old('program_id', $pv->program_id) == $prog->id) data-code="{{ $prog->code }}">
@@ -111,7 +98,7 @@
                                 @endforeach
                             </select>
                         @else
-                            <div class="h-10 px-3 bg-surface-container-low border border-outline-variant rounded text-on-surface font-body-sm text-body-sm flex items-center">
+                            <div class="h-10 px-3 bg-slate-50 border border-slate-200 rounded-lg text-slate-800 text-[13px] flex items-center">
                                 <span class="font-medium">{{ $pv->program?->name }} ({{ $pv->program?->code }})</span>
                             </div>
                             <input type="hidden" id="program_id" value="{{ $pv->program_id }}" data-code="{{ $pv->program?->code }}">
@@ -120,15 +107,15 @@
                     </div>
 
                     <!-- Level -->
-                    <div class="flex flex-col gap-1">
-                        <label for="level_id" class="text-label-md font-label-md text-on-surface font-medium">
-                            Niveau <span class="text-error">*</span>
+                    <div class="flex flex-col gap-1.5">
+                        <label for="level_id" class="text-[13px] font-medium text-slate-700">
+                            Niveau <span class="text-red-500">*</span>
                         </label>
                         <select
                             name="level_id"
                             id="level_id"
                             required
-                            class="w-full h-10 px-3 bg-surface-container-lowest border border-outline-variant rounded font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-primary transition-colors cursor-pointer"
+                            class="w-full h-10 px-3 bg-white border border-slate-200 rounded-lg text-[13px] text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#1438B8]/20 focus:border-[#1438B8] transition-colors cursor-pointer"
                         >
                             @foreach($levels as $lvl)
                                 <option value="{{ $lvl->id }}" @selected(old('level_id', $pv->level_id) == $lvl->id) data-code="{{ $lvl->code }}">
@@ -139,11 +126,11 @@
                         <x-input-error :messages="$errors->get('level_id')" class="mt-1" />
                     </div>
 
-            
+
                     <!-- Deliberation Date -->
-                    <div class="flex flex-col gap-1">
-                        <label for="deliberation_date" class="text-label-md font-label-md text-on-surface font-medium">
-                            Date de délibération <span class="text-error">*</span>
+                    <div class="flex flex-col gap-1.5">
+                        <label for="deliberation_date" class="text-[13px] font-medium text-slate-700">
+                            Date de délibération <span class="text-red-500">*</span>
                         </label>
                         <input
                             type="date"
@@ -151,20 +138,20 @@
                             id="deliberation_date"
                             required
                             value="{{ old('deliberation_date', $pv->deliberation_date ? $pv->deliberation_date->format('Y-m-d') : '') }}"
-                            class="w-full h-10 px-3 bg-surface-container-lowest border border-outline-variant rounded font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-primary transition-colors cursor-pointer"
+                            class="w-full h-10 px-3 bg-white border border-slate-200 rounded-lg text-[13px] text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#1438B8]/20 focus:border-[#1438B8] transition-colors cursor-pointer"
                         >
                         <x-input-error :messages="$errors->get('deliberation_date')" class="mt-1" />
                     </div>
 
                     <!-- Specialty -->
-                    <div class="flex flex-col gap-1" id="specialty-wrapper" style="display:none;">
-                        <label for="specialty" class="text-label-md font-label-md text-on-surface font-medium">
-                            Spécialité <span class="text-label-sm text-secondary font-normal">(Optionnelle / IG L3)</span>
+                    <div class="flex flex-col gap-1.5" id="specialty-wrapper" style="display:none;">
+                        <label for="specialty" class="text-[13px] font-medium text-slate-700">
+                            Spécialité <span class="text-[12px] text-slate-400 font-normal">(Optionnelle / IG L3)</span>
                         </label>
                         <select
                             name="specialty"
                             id="specialty"
-                            class="w-full h-10 px-3 bg-surface-container-lowest border border-outline-variant rounded font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-primary transition-colors cursor-pointer"
+                            class="w-full h-10 px-3 bg-white border border-slate-200 rounded-lg text-[13px] text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#1438B8]/20 focus:border-[#1438B8] transition-colors cursor-pointer"
                         >
                             <option value="">Aucune spécialité (tronc commun)</option>
                             @foreach($specialties as $sp)
@@ -176,40 +163,40 @@
                 </div>
 
                 <!-- Replace File Field -->
-                <div class="pt-space-md border-t border-outline-variant">
-                    <label class="text-label-md font-label-md text-on-surface font-medium block mb-1">
+                <div class="pt-4 border-t border-slate-100">
+                    <label class="text-[13px] font-medium text-slate-700 block mb-1.5">
                         Fichier du procès-verbal
                     </label>
-                    <div class="text-body-sm text-secondary mb-2 flex items-center gap-2">
+                    <div class="text-[13px] text-slate-600 mb-3 flex flex-wrap items-center gap-2">
                         <span>Fichier actuel :</span>
-                        <span class="font-medium text-on-surface">{{ $pv->file_name }}</span>
-                        <a href="{{ route('pvs.file', $pv) }}" target="_blank" class="text-primary hover:underline text-xs">(Consulter)</a>
+                        <span class="font-semibold text-slate-900">{{ $pv->file_name }}</span>
+                        <a href="{{ route('pvs.file', $pv) }}" target="_blank" class="text-[#1438B8] hover:underline text-[12px] font-medium">(Consulter)</a>
                     </div>
                     <input
                         type="file"
                         name="file"
                         id="file"
                         accept=".pdf,.png,.jpg,.jpeg"
-                        class="w-full text-body-sm text-secondary file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-label-sm file:font-medium file:bg-surface-container-high file:text-primary hover:file:bg-primary hover:file:text-on-primary file:cursor-pointer transition-colors"
+                        class="w-full text-[13px] text-slate-600 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-[12.5px] file:font-semibold file:bg-[#EEF2FF] file:text-[#1438B8] hover:file:bg-[#1438B8] hover:file:text-white file:cursor-pointer transition-colors"
                     >
-                    <p class="text-label-sm text-outline mt-1">Laissez vide pour conserver le document existant. Formats : PDF, JPG, PNG (Max 5 Mo).</p>
+                    <p class="text-[12px] text-slate-400 mt-1.5">Laissez vide pour conserver le document existant. Formats : PDF, JPG, PNG (Max 5 Mo).</p>
                     <x-input-error :messages="$errors->get('file')" class="mt-1" />
                 </div>
-            </div>
+            </section>
 
             <!-- Submit action bar -->
-            <div class="flex items-center justify-end gap-space-sm pt-space-md border-t border-outline-variant">
+            <div class="flex items-center justify-end gap-3">
                 <a
                     href="{{ route('pvs.show', $pv) }}"
-                    class="px-space-lg py-space-sm border border-outline-variant rounded font-label-md text-label-md text-secondary hover:text-on-surface transition-colors"
+                    class="px-5 py-2.5 bg-[#E5E7EB]/80 hover:bg-[#E5E7EB] text-slate-700 font-medium text-[13px] rounded-lg transition-colors"
                 >
                     Annuler
                 </a>
                 <button
                     type="submit"
-                    class="px-space-xl py-space-sm bg-primary-container hover:bg-primary text-on-primary font-label-md text-label-md rounded flex items-center gap-space-xs transition-colors cursor-pointer"
+                    class="px-6 py-2.5 bg-[#1438B8] hover:bg-[#102E99] text-white font-semibold text-[13px] rounded-lg inline-flex items-center gap-2 transition-colors cursor-pointer shadow-2xs"
                 >
-                    <svg class="w-4 h-4 text-on-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
                     </svg>
                     <span>Mettre à jour le PV</span>
