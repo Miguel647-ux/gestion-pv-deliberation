@@ -12,7 +12,6 @@ class DatabaseSeeder extends Seeder
             AcademicYearSeeder::class,
             ProgramSeeder::class,
             LevelSeeder::class,
-            SemesterSeeder::class,
             UserSeeder::class,
             DemoPvSeeder::class,
         ]);

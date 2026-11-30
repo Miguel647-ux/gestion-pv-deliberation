@@ -5,7 +5,6 @@ namespace App\Http\Requests;
 use App\Models\DeliberationPv;
 use App\Models\Level;
 use App\Models\Program;
-use App\Models\Semester;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
@@ -35,7 +34,6 @@ class StoreDeliberationPvRequest extends FormRequest
             'academic_year_id' => ['required', 'integer', 'exists:academic_years,id'],
             'program_id'       => ['required', 'integer', 'exists:programs,id'],
             'level_id'         => ['required', 'integer', 'exists:levels,id'],
-            'semester_id'      => ['required', 'integer', 'exists:semesters,id'],
             'specialty'        => ['nullable', 'string', Rule::in(DeliberationPv::SPECIALTIES_IG)],
             'deliberation_date'=> ['required', 'date'],
 
@@ -50,20 +48,12 @@ class StoreDeliberationPvRequest extends FormRequest
 {
     return [
         function (Validator $validator) {
-            // 1. Cohérence niveau/semestre
-            if ($validator->errors()->has('level_id') || $validator->errors()->has('semester_id')) {
+            // 1. Cohérence niveau
+            if ($validator->errors()->has('level_id')) {
                 return;
             }
 
             $level = Level::find($this->input('level_id'));
-            $semester = Semester::find($this->input('semester_id'));
-
-            if (! $level || ! $semester || ! DeliberationPv::semesterApplies($level->code, $semester->code)) {
-                $validator->errors()->add(
-                    'semester_id',
-                    'Le semestre sélectionné ne correspond pas au niveau choisi.'
-                );
-            }
 
             // 2. Spécialité
             if ($this->filled('specialty')) {

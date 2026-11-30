@@ -34,7 +34,7 @@ class DashboardController extends Controller
 
         $latest = DeliberationPv::query()
             ->visibleTo($user)
-            ->with(['program', 'level', 'semester', 'academicYear'])
+            ->with(['program', 'level', 'academicYear'])
             ->latest()
             ->limit(5)
             ->get();

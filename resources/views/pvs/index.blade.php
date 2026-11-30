@@ -130,7 +130,7 @@
                 <div>
                     <span class="text-on-surface font-medium">{{ $pvs->total() }}</span> procès-verbaux répertoriés
                 </div>
-                @if(request()->hasAny(['class_name', 'academic_year_id', 'program_id', 'level_id', 'semester_id', 'specialty', 'status']))
+                @if(request()->hasAny(['class_name', 'academic_year_id', 'program_id', 'level_id', 'specialty', 'status']))
                     <div class="w-1 h-1 rounded-full bg-outline-variant"></div>
                     <span class="text-label-sm font-label-sm text-primary">Filtres appliqués</span>
                 @endif
@@ -148,7 +148,7 @@
                     <tr class="border-b border-outline-variant text-label-sm font-label-sm text-secondary">
                         <th class="py-space-md px-space-sm font-medium" scope="col">Classe</th>
                         <th class="py-space-md px-space-sm font-medium" scope="col">Filière</th>
-                        <th class="py-space-md px-space-sm font-medium" scope="col">Niveau & Semestre</th>
+                        <th class="py-space-md px-space-sm font-medium" scope="col">Niveau</th>
                         <th class="py-space-md px-space-sm font-medium" scope="col">Année académique</th>
                         <th class="py-space-md px-space-sm font-medium" scope="col">Délibération</th>
                         <th class="py-space-md px-space-sm font-medium" scope="col">Statut</th>
@@ -179,9 +179,9 @@
                                 <span class="block text-label-sm text-secondary truncate max-w-xs">{{ $pv->program?->name }}</span>
                             </td>
 
-                            <!-- Level, Semester, Specialty -->
+                            <!-- Level, Specialty -->
                             <td class="py-space-md px-space-sm text-on-surface-variant">
-                                <span>{{ $pv->level?->code }} — {{ $pv->semester?->code }}</span>
+                                <span>{{ $pv->level?->code }}</span>
                                 @if($pv->specialty)
                                     <span class="inline-block text-label-sm font-medium text-primary">({{ $pv->specialty }})</span>
                                 @endif

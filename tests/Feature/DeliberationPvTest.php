@@ -7,12 +7,10 @@ use App\Models\AuditLog;
 use App\Models\DeliberationPv;
 use App\Models\Level;
 use App\Models\Program;
-use App\Models\Semester;
 use App\Models\User;
 use Database\Seeders\AcademicYearSeeder;
 use Database\Seeders\LevelSeeder;
 use Database\Seeders\ProgramSeeder;
-use Database\Seeders\SemesterSeeder;
 use Database\Seeders\UserSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -32,9 +30,6 @@ class DeliberationPvTest extends TestCase
     private Level $l1;
     private Level $l2;
     private Level $l3;
-    private Semester $s1;
-    private Semester $s3;
-    private Semester $s5;
 
     protected function setUp(): void
     {
@@ -44,7 +39,6 @@ class DeliberationPvTest extends TestCase
             AcademicYearSeeder::class,
             ProgramSeeder::class,
             LevelSeeder::class,
-            SemesterSeeder::class,
             UserSeeder::class,
         ]);
 
@@ -58,16 +52,12 @@ class DeliberationPvTest extends TestCase
         $this->l2 = Level::where('code', 'L2')->firstOrFail();
         $this->l3 = Level::where('code', 'L3')->firstOrFail();
 
-        $this->s1 = Semester::where('code', 'S1')->firstOrFail();
-        $this->s3 = Semester::where('code', 'S3')->firstOrFail();
-        $this->s5 = Semester::where('code', 'S5')->firstOrFail();
-
         $this->da = User::where('role', 'da')->firstOrFail();
         $this->cdIg = User::where('role', 'cd')->where('program_id', $this->ig->id)->firstOrFail();
         $this->cdFc = User::where('role', 'cd')->where('program_id', $this->fc->id)->firstOrFail();
     }
 
-    private function createPv(Program $program, Level $level, Semester $semester, string $className, ?string $specialty = null, string $status = DeliberationPv::STATUS_SOUMIS, ?User $creator = null): DeliberationPv
+    private function createPv(Program $program, Level $level, string $className, ?string $specialty = null, string $status = DeliberationPv::STATUS_SOUMIS, ?User $creator = null): DeliberationPv
     {
         $creator = $creator ?? $this->cdIg;
         $file = UploadedFile::fake()->create('test.pdf', 100, 'application/pdf');
@@ -77,7 +67,6 @@ class DeliberationPvTest extends TestCase
             'academic_year_id' => $this->year->id,
             'program_id' => $program->id,
             'level_id' => $level->id,
-            'semester_id' => $semester->id,
             'class_name' => $className,
             'specialty' => $specialty,
             'deliberation_date' => '2026-07-01',
@@ -98,8 +87,8 @@ class DeliberationPvTest extends TestCase
 
     public function test_da_can_see_all_pvs_on_index(): void
     {
-        $this->createPv($this->ig, $this->l2, $this->s3, 'IG 2A');
-        $this->createPv($this->fc, $this->l1, $this->s1, 'GFC 1A');
+        $this->createPv($this->ig, $this->l2, 'IG 2A');
+        $this->createPv($this->fc, $this->l1, 'GFC 1A');
 
         $response = $this->actingAs($this->da)->get('/pvs');
 
@@ -110,8 +99,8 @@ class DeliberationPvTest extends TestCase
 
     public function test_cd_only_sees_pvs_for_their_program_on_index(): void
     {
-        $this->createPv($this->ig, $this->l2, $this->s3, 'IG 2A');
-        $this->createPv($this->fc, $this->l1, $this->s1, 'GFC 1A');
+        $this->createPv($this->ig, $this->l2, 'IG 2A');
+        $this->createPv($this->fc, $this->l1, 'GFC 1A');
 
         $response = $this->actingAs($this->cdIg)->get('/pvs');
 
@@ -135,7 +124,6 @@ class DeliberationPvTest extends TestCase
         $response = $this->actingAs($this->cdIg)->post('/pvs', [
             'academic_year_id' => $this->year->id,
             'level_id' => $this->l2->id,
-            'semester_id' => $this->s3->id,
             'deliberation_date' => '2026-07-15',
             'items' => [
                 ['class_name' => 'L2 IG Promo A', 'file' => $file1],
@@ -168,7 +156,6 @@ class DeliberationPvTest extends TestCase
         $response = $this->actingAs($this->cdIg)->post('/pvs', [
             'academic_year_id' => $this->year->id,
             'level_id' => $this->l3->id,
-            'semester_id' => $this->s5->id,
             'specialty' => 'ARI',
             'deliberation_date' => '2026-07-15',
             'items' => [
@@ -190,7 +177,6 @@ class DeliberationPvTest extends TestCase
         $response = $this->actingAs($this->cdFc)->post('/pvs', [
             'academic_year_id' => $this->year->id,
             'level_id' => $this->l3->id,
-            'semester_id' => $this->s5->id,
             'specialty' => 'ARI',
             'deliberation_date' => '2026-07-15',
             'items' => [
@@ -208,7 +194,6 @@ class DeliberationPvTest extends TestCase
         $response = $this->actingAs($this->cdIg)->post('/pvs', [
             'academic_year_id' => $this->year->id,
             'level_id' => $this->l1->id,
-            'semester_id' => $this->s1->id,
             'specialty' => 'ARI',
             'deliberation_date' => '2026-07-15',
             'items' => [
@@ -219,23 +204,6 @@ class DeliberationPvTest extends TestCase
         $response->assertSessionHasErrors(['specialty']);
     }
 
-    public function test_incoherent_level_semester_is_rejected(): void
-    {
-        $file = UploadedFile::fake()->create('pv.pdf', 200, 'application/pdf');
-
-        $response = $this->actingAs($this->cdIg)->post('/pvs', [
-            'academic_year_id' => $this->year->id,
-            'level_id' => $this->l1->id,
-            'semester_id' => $this->s5->id, // L1 should have S1 or S2, not S5
-            'deliberation_date' => '2026-07-15',
-            'items' => [
-                ['class_name' => 'L1 IG A', 'file' => $file],
-            ],
-        ]);
-
-        $response->assertSessionHasErrors(['semester_id']);
-    }
-
     public function test_duplicate_class_name_in_same_batch_rejected(): void
     {
         $file1 = UploadedFile::fake()->create('pv1.pdf', 200, 'application/pdf');
@@ -244,7 +212,6 @@ class DeliberationPvTest extends TestCase
         $response = $this->actingAs($this->cdIg)->post('/pvs', [
             'academic_year_id' => $this->year->id,
             'level_id' => $this->l2->id,
-            'semester_id' => $this->s3->id,
             'deliberation_date' => '2026-07-15',
             'items' => [
                 ['class_name' => 'L2 IG Doublon', 'file' => $file1],
@@ -257,14 +224,13 @@ class DeliberationPvTest extends TestCase
 
     public function test_duplicate_class_name_existing_in_db_rejected(): void
     {
-        $this->createPv($this->ig, $this->l2, $this->s3, 'L2 IG Existant');
+        $this->createPv($this->ig, $this->l2, 'L2 IG Existant');
 
         $file = UploadedFile::fake()->create('pv.pdf', 200, 'application/pdf');
 
         $response = $this->actingAs($this->cdIg)->post('/pvs', [
             'academic_year_id' => $this->year->id,
             'level_id' => $this->l2->id,
-            'semester_id' => $this->s3->id,
             'deliberation_date' => '2026-07-15',
             'items' => [
                 ['class_name' => 'L2 IG Existant', 'file' => $file],
@@ -276,7 +242,7 @@ class DeliberationPvTest extends TestCase
 
     public function test_cd_can_view_pv_of_their_program(): void
     {
-        $pv = $this->createPv($this->ig, $this->l2, $this->s3, 'IG 2A');
+        $pv = $this->createPv($this->ig, $this->l2, 'IG 2A');
 
         $response = $this->actingAs($this->cdIg)->get("/pvs/{$pv->id}");
         $response->assertOk();
@@ -285,7 +251,7 @@ class DeliberationPvTest extends TestCase
 
     public function test_cd_cannot_view_pv_of_another_program(): void
     {
-        $pv = $this->createPv($this->fc, $this->l1, $this->s1, 'GFC 1A');
+        $pv = $this->createPv($this->fc, $this->l1, 'GFC 1A');
 
         $response = $this->actingAs($this->cdIg)->get("/pvs/{$pv->id}");
         $response->assertForbidden();
@@ -293,7 +259,7 @@ class DeliberationPvTest extends TestCase
 
     public function test_da_can_archive_submitted_pv(): void
     {
-        $pv = $this->createPv($this->ig, $this->l2, $this->s3, 'IG 2A', null, DeliberationPv::STATUS_SOUMIS);
+        $pv = $this->createPv($this->ig, $this->l2, 'IG 2A', null, DeliberationPv::STATUS_SOUMIS);
 
         $response = $this->actingAs($this->da)->post("/pvs/{$pv->id}/archive");
         $response->assertRedirect();
@@ -310,8 +276,7 @@ class DeliberationPvTest extends TestCase
 
     public function test_cd_cannot_archive_pv(): void
     {
-        $pv = $this->createPv($this->ig, $this->l2, $this->s3, 'IG 2A', null, DeliberationPv::STATUS_SOUMIS);
-
+        $pv = $this->createPv($this->ig, $this->l2, 'IG 2A', null, DeliberationPv::STATUS_SOUMIS);
         $response = $this->actingAs($this->cdIg)->post("/pvs/{$pv->id}/archive");
         $response->assertForbidden();
 
@@ -321,7 +286,7 @@ class DeliberationPvTest extends TestCase
 
     public function test_cannot_update_archived_pv(): void
     {
-        $pv = $this->createPv($this->ig, $this->l2, $this->s3, 'IG 2A', null, DeliberationPv::STATUS_ARCHIVE);
+        $pv = $this->createPv($this->ig, $this->l2, 'IG 2A', null, DeliberationPv::STATUS_ARCHIVE);
 
         $response = $this->actingAs($this->da)->get("/pvs/{$pv->id}/edit");
         $response->assertForbidden();
@@ -330,7 +295,6 @@ class DeliberationPvTest extends TestCase
             'academic_year_id' => $this->year->id,
             'program_id' => $this->ig->id,
             'level_id' => $this->l2->id,
-            'semester_id' => $this->s3->id,
             'class_name' => 'IG 2A Modif',
             'deliberation_date' => '2026-07-16',
         ]);
@@ -339,7 +303,7 @@ class DeliberationPvTest extends TestCase
 
     public function test_authorized_user_can_view_file(): void
     {
-        $pv = $this->createPv($this->ig, $this->l2, $this->s3, 'IG 2A');
+        $pv = $this->createPv($this->ig, $this->l2, 'IG 2A');
 
         $response = $this->actingAs($this->cdIg)->get("/pvs/{$pv->id}/file");
         $response->assertOk();
@@ -351,7 +315,7 @@ class DeliberationPvTest extends TestCase
 
     public function test_unauthorized_user_cannot_view_file(): void
     {
-        $pv = $this->createPv($this->fc, $this->l1, $this->s1, 'GFC 1A');
+        $pv = $this->createPv($this->fc, $this->l1, 'GFC 1A');
 
         $response = $this->actingAs($this->cdIg)->get("/pvs/{$pv->id}/file");
         $response->assertForbidden();
