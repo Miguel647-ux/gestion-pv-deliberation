@@ -138,26 +138,7 @@
                         <x-input-error :messages="$errors->get('level_id')" class="mt-1" />
                     </div>
 
-                    <!-- Semester -->
-                    <div class="flex flex-col gap-1">
-                        <label for="semester_id" class="text-label-md font-label-md text-on-surface font-medium">
-                            Semestre <span class="text-error">*</span>
-                        </label>
-                        <select
-                            name="semester_id"
-                            id="semester_id"
-                            required
-                            class="w-full h-10 px-3 bg-surface-container-lowest border border-outline-variant rounded font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-primary transition-colors cursor-pointer"
-                        >
-                            @foreach($semesters as $sem)
-                                <option value="{{ $sem->id }}" @selected(old('semester_id', $pv->semester_id) == $sem->id)>
-                                    {{ $sem->name }} ({{ $sem->code }})
-                                </option>
-                            @endforeach
-                        </select>
-                        <x-input-error :messages="$errors->get('semester_id')" class="mt-1" />
-                    </div>
-
+            
                     <!-- Deliberation Date -->
                     <div class="flex flex-col gap-1">
                         <label for="deliberation_date" class="text-label-md font-label-md text-on-surface font-medium">
