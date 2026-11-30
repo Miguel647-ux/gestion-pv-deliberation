@@ -105,7 +105,7 @@
                                 class="w-full h-10 px-3 bg-surface-container-lowest border border-outline-variant rounded font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-primary transition-colors cursor-pointer"
                             >
                                 @foreach($programs as $prog)
-                                    <option value="{{ $prog->id }}" @selected(old('program_id', $pv->program_id) == $prog->id)>
+                                    <option value="{{ $prog->id }}" @selected(old('program_id', $pv->program_id) == $prog->id) data-code="{{ $prog->code }}">
                                         {{ $prog->name }} ({{ $prog->code }})
                                     </option>
                                 @endforeach
@@ -114,6 +114,7 @@
                             <div class="h-10 px-3 bg-surface-container-low border border-outline-variant rounded text-on-surface font-body-sm text-body-sm flex items-center">
                                 <span class="font-medium">{{ $pv->program?->name }} ({{ $pv->program?->code }})</span>
                             </div>
+                            <input type="hidden" id="program_id" value="{{ $pv->program_id }}" data-code="{{ $pv->program?->code }}">
                         @endif
                         <x-input-error :messages="$errors->get('program_id')" class="mt-1" />
                     </div>
@@ -130,7 +131,7 @@
                             class="w-full h-10 px-3 bg-surface-container-lowest border border-outline-variant rounded font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-primary transition-colors cursor-pointer"
                         >
                             @foreach($levels as $lvl)
-                                <option value="{{ $lvl->id }}" @selected(old('level_id', $pv->level_id) == $lvl->id)>
+                                <option value="{{ $lvl->id }}" @selected(old('level_id', $pv->level_id) == $lvl->id) data-code="{{ $lvl->code }}">
                                     {{ $lvl->name }} ({{ $lvl->code }})
                                 </option>
                             @endforeach
@@ -175,7 +176,7 @@
                     </div>
 
                     <!-- Specialty -->
-                    <div class="flex flex-col gap-1">
+                    <div class="flex flex-col gap-1" id="specialty-wrapper" style="display:none;">
                         <label for="specialty" class="text-label-md font-label-md text-on-surface font-medium">
                             Spécialité <span class="text-label-sm text-secondary font-normal">(Optionnelle / IG L3)</span>
                         </label>
@@ -235,4 +236,37 @@
             </div>
         </form>
     </div>
+
+    <script>
+        function getSelectedCode(el) {
+            if (!el) return '';
+            if (el.tagName === 'SELECT') {
+                return el.options[el.selectedIndex]?.getAttribute('data-code') || '';
+            }
+            return el.getAttribute('data-code') || '';
+        }
+
+        function toggleSpecialtyVisibility() {
+            const programEl = document.getElementById('program_id');
+            const levelEl = document.getElementById('level_id');
+            const wrapper = document.getElementById('specialty-wrapper');
+            const specialtySelect = document.getElementById('specialty');
+
+            if (!wrapper) return;
+
+            const programCode = getSelectedCode(programEl);
+            const levelCode = getSelectedCode(levelEl);
+            const isIgL3 = programCode === 'IG' && levelCode === 'L3';
+
+            wrapper.style.display = isIgL3 ? '' : 'none';
+            if (!isIgL3 && specialtySelect) {
+                specialtySelect.value = '';
+            }
+        }
+
+        document.getElementById('program_id')?.addEventListener('change', toggleSpecialtyVisibility);
+        document.getElementById('level_id')?.addEventListener('change', toggleSpecialtyVisibility);
+
+        toggleSpecialtyVisibility();
+    </script>
 </x-app-layout>

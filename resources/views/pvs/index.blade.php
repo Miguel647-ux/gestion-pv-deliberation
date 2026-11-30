@@ -223,7 +223,7 @@
                                         href="{{ route('pvs.show', $pv) }}"
                                         class="inline-flex items-center gap-1 font-label-md text-label-md text-primary hover:underline transition-colors ml-2"
                                     >
-                                        <span>Fiche</span>
+                                        <span>Voir</span>
                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
                                         </svg>

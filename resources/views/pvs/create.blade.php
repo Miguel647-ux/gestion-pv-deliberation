@@ -173,7 +173,7 @@
                     </div>
 
                     <!-- Spécialité (uniquement IG L3) -->
-                    <div class="flex flex-col gap-1" id="specialty-wrapper">
+                    <div class="flex flex-col gap-1" id="specialty-wrapper" style="display:none;">
                         <label for="specialty" class="text-label-md font-label-md text-on-surface font-medium">
                             Spécialité <span class="text-label-sm text-secondary font-normal">(Optionnelle / IG L3)</span>
                         </label>
@@ -316,9 +316,44 @@
             });
         }
 
-        document.getElementById('level_id')?.addEventListener('change', updateSuggestionsDatalist);
-        document.getElementById('program_id')?.addEventListener('change', updateSuggestionsDatalist);
+        function getSelectedCode(el) {
+            if (!el) return '';
+            if (el.tagName === 'SELECT') {
+                return el.options[el.selectedIndex]?.getAttribute('data-code') || '';
+            }
+            return el.getAttribute('data-code') || '';
+        }
+
+        function toggleSpecialtyVisibility() {
+            const programEl = document.getElementById('program_id');
+            const levelEl = document.getElementById('level_id');
+            const wrapper = document.getElementById('specialty-wrapper');
+            const specialtySelect = document.getElementById('specialty');
+
+            if (!wrapper) return;
+
+            const programCode = getSelectedCode(programEl);
+            const levelCode = getSelectedCode(levelEl);
+            const isIgL3 = programCode === 'IG' && levelCode === 'L3';
+
+            wrapper.style.display = isIgL3 ? '' : 'none';
+            if (!isIgL3 && specialtySelect) {
+                specialtySelect.value = '';
+            }
+        }
+
+        document.getElementById('level_id')?.addEventListener('change', () => {
+            toggleSpecialtyVisibility();
+            updateSuggestionsDatalist();
+        });
+        document.getElementById('program_id')?.addEventListener('change', () => {
+            toggleSpecialtyVisibility();
+            updateSuggestionsDatalist();
+        });
         document.getElementById('specialty')?.addEventListener('change', updateSuggestionsDatalist);
+
+        toggleSpecialtyVisibility();
+        updateSuggestionsDatalist();
 
         ['dragenter', 'dragover'].forEach(eventName => {
             dropZone.addEventListener(eventName, (e) => {
