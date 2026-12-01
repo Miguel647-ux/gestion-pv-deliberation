@@ -9,11 +9,12 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call([
-            AcademicYearSeeder::class,
-            ProgramSeeder::class,
-            LevelSeeder::class,
-            UserSeeder::class,
-            DemoPvSeeder::class,
-        ]);
+    AcademicYearSeeder::class,
+    ProgramSeeder::class,
+    LevelSeeder::class,
+    UserSeeder::class,
+    ClassRoomSeeder::class, // <-- Ajoute cette ligne
+    DemoPvSeeder::class,
+]);
     }
 }
