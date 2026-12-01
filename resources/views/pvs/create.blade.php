@@ -73,59 +73,6 @@
                         <x-input-error :messages="$errors->get('academic_year_id')" class="mt-1" />
                     </div>
 
-                    <!-- Filière -->
-                    <div class="flex flex-col gap-1.5">
-                        <label for="program_id" class="text-[13px] font-medium text-slate-700">
-                            Filière <span class="text-red-500">*</span>
-                        </label>
-                        @if(Auth::user()->isDa())
-                            <select
-                                name="program_id"
-                                id="program_id"
-                                required
-                                class="w-full h-10 px-3 bg-white border border-slate-200 rounded-lg text-[13px] text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#1438B8]/20 focus:border-[#1438B8] transition-colors cursor-pointer"
-                            >
-                                <option value="">Sélectionner une filière...</option>
-                                @foreach($programs as $prog)
-                                    <option value="{{ $prog->id }}" @selected(old('program_id') == $prog->id) data-code="{{ $prog->code }}">
-                                        {{ $prog->name }} ({{ $prog->code }})
-                                    </option>
-                                @endforeach
-                            </select>
-                        @else
-                            @php
-                                $userProg = $programs->firstWhere('id', Auth::user()->program_id);
-                            @endphp
-                            <div class="h-10 px-3 bg-slate-50 border border-slate-200 rounded-lg text-slate-800 text-[13px] flex items-center justify-between">
-                                <span class="font-medium">{{ $userProg?->name ?? 'Filière assignée' }} ({{ $userProg?->code }})</span>
-                                <span class="text-[11.5px] text-slate-400">Filière automatique</span>
-                            </div>
-                            <input type="hidden" name="program_id" id="program_id" value="{{ Auth::user()->program_id }}" data-code="{{ $userProg?->code }}">
-                        @endif
-                        <x-input-error :messages="$errors->get('program_id')" class="mt-1" />
-                    </div>
-
-                    <!-- Niveau -->
-                    <div class="flex flex-col gap-1.5">
-                        <label for="level_id" class="text-[13px] font-medium text-slate-700">
-                            Niveau <span class="text-red-500">*</span>
-                        </label>
-                        <select
-                            name="level_id"
-                            id="level_id"
-                            required
-                            class="w-full h-10 px-3 bg-white border border-slate-200 rounded-lg text-[13px] text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#1438B8]/20 focus:border-[#1438B8] transition-colors cursor-pointer"
-                        >
-                            <option value="">Sélectionner un niveau...</option>
-                            @foreach($levels as $lvl)
-                                <option value="{{ $lvl->id }}" @selected(old('level_id') == $lvl->id) data-code="{{ $lvl->code }}">
-                                    {{ $lvl->name }} ({{ $lvl->code }})
-                                </option>
-                            @endforeach
-                        </select>
-                        <x-input-error :messages="$errors->get('level_id')" class="mt-1" />
-                    </div>
-
 
                     <!-- Date de délibération -->
                     <div class="flex flex-col gap-1.5">
@@ -143,24 +90,7 @@
                         <x-input-error :messages="$errors->get('deliberation_date')" class="mt-1" />
                     </div>
 
-                    <!-- Spécialité (uniquement IG L3) -->
-                    <div class="flex flex-col gap-1.5" id="specialty-wrapper" style="display:none;">
-                        <label for="specialty" class="text-[13px] font-medium text-slate-700">
-                            Spécialité <span class="text-[12px] text-slate-400 font-normal">(Optionnelle / IG L3)</span>
-                        </label>
-                        <select
-                            name="specialty"
-                            id="specialty"
-                            class="w-full h-10 px-3 bg-white border border-slate-200 rounded-lg text-[13px] text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#1438B8]/20 focus:border-[#1438B8] transition-colors cursor-pointer"
-                        >
-                            <option value="">Aucune spécialité (tronc commun)</option>
-                            @foreach($specialties as $sp)
-                                <option value="{{ $sp }}" @selected(old('specialty') === $sp)>{{ $sp }}</option>
-                            @endforeach
-                        </select>
-                        <x-input-error :messages="$errors->get('specialty')" class="mt-1" />
-                    </div>
-                </div>
+                
             </section>
 
             <!-- Section 2 : Fichiers scannés & assignation de classe -->
@@ -249,32 +179,6 @@
         const itemsList = document.getElementById('items-list');
         const itemsCounter = document.getElementById('items-counter');
 
-        function getSuggestedClasses() {
-            const levelSelect = document.getElementById('level_id');
-            const levelCode = levelSelect ? (levelSelect.options[levelSelect.selectedIndex]?.getAttribute('data-code') || '') : '';
-
-            let programCode = '';
-            const programSelect = document.getElementById('program_id');
-            if (programSelect) {
-                if (programSelect.tagName === 'SELECT') {
-                    programCode = programSelect.options[programSelect.selectedIndex]?.getAttribute('data-code') || '';
-                } else {
-                    programCode = programSelect.getAttribute('data-code') || '';
-                }
-            }
-
-            const specialtySelect = document.getElementById('specialty');
-            const specialtyVal = specialtySelect ? specialtySelect.value : '';
-
-            if (!levelCode || !programCode) return [];
-
-            let prefix = levelCode + ' ' + programCode;
-            if (specialtyVal) {
-                prefix += '-' + specialtyVal;
-            }
-
-            return [prefix + ' A', prefix + ' B', prefix + ' C', prefix + ' D'];
-        }
 
         function updateSuggestionsDatalist() {
             const datalist = document.getElementById('classes-suggestions');
@@ -296,33 +200,6 @@
             return el.getAttribute('data-code') || '';
         }
 
-        function toggleSpecialtyVisibility() {
-            const programEl = document.getElementById('program_id');
-            const levelEl = document.getElementById('level_id');
-            const wrapper = document.getElementById('specialty-wrapper');
-            const specialtySelect = document.getElementById('specialty');
-
-            if (!wrapper) return;
-
-            const programCode = getSelectedCode(programEl);
-            const levelCode = getSelectedCode(levelEl);
-            const isIgL3 = programCode === 'IG' && levelCode === 'L3';
-
-            wrapper.style.display = isIgL3 ? '' : 'none';
-            if (!isIgL3 && specialtySelect) {
-                specialtySelect.value = '';
-            }
-        }
-
-        document.getElementById('level_id')?.addEventListener('change', () => {
-            toggleSpecialtyVisibility();
-            updateSuggestionsDatalist();
-        });
-        document.getElementById('program_id')?.addEventListener('change', () => {
-            toggleSpecialtyVisibility();
-            updateSuggestionsDatalist();
-        });
-        document.getElementById('specialty')?.addEventListener('change', updateSuggestionsDatalist);
 
         toggleSpecialtyVisibility();
         updateSuggestionsDatalist();
@@ -370,7 +247,7 @@
             renderItems();
         }
 
-        function renderItems() {
+                function renderItems() {
             itemsList.innerHTML = '';
 
             if (filesList.length === 0) {
@@ -382,9 +259,13 @@
             itemsSection.classList.remove('hidden');
             itemsCounter.textContent = `Fichiers sélectionnés (${filesList.length})`;
 
-            const suggestions = getSuggestedClasses();
-            const placeholderText = suggestions.length > 0 ? `Ex. ${suggestions[0]}` : 'Ex. L3 IG-ARI A';
-            updateSuggestionsDatalist();
+            // On prépare les options du select une seule fois (grâce à Blade)
+            const selectOptions = `
+                <option value="">Sélectionner une classe...</option>
+                @foreach($classes as $class)
+                    <option value="{{ $class->id }}">{{ $class->name }}</option>
+                @endforeach
+            `;
 
             filesList.forEach((file, index) => {
                 const row = document.createElement('div');
@@ -393,8 +274,6 @@
                 const fileSizeStr = file.size > 1048576
                     ? (file.size / 1048576).toFixed(1) + ' Mo'
                     : (file.size / 1024).toFixed(0) + ' Ko';
-
-                const existingName = userClassNames[file.name] || '';
 
                 row.innerHTML = `
                     <div class="flex items-center gap-3 min-w-0 sm:w-5/12">
@@ -410,19 +289,15 @@
                     </div>
 
                     <div class="flex items-center gap-2 sm:w-5/12">
-                        <label class="text-[12px] font-medium text-slate-600 whitespace-nowrap" for="class_name_${index}">Classe <span class="text-red-500">*</span></label>
-                        <input
-                            type="text"
-                            id="class_name_${index}"
-                            name="items[${index}][class_name]"
-                            list="classes-suggestions"
-                            value="${existingName}"
-                            oninput="userClassNames['${file.name}'] = this.value"
+                        <label class="text-[12px] font-medium text-slate-600 whitespace-nowrap" for="class_id_${index}">Classe <span class="text-red-500">*</span></label>
+                        <select
+                            id="class_id_${index}"
+                            name="items[${index}][class_id]"
                             required
-                            maxlength="100"
-                            placeholder="${placeholderText}"
-                            class="class-name-input w-full h-9 px-3 bg-white border border-slate-200 rounded-lg text-[13px] text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#1438B8]/20 focus:border-[#1438B8] transition-colors"
+                            class="w-full h-9 px-3 bg-white border border-slate-200 rounded-lg text-[13px] text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#1438B8]/20 focus:border-[#1438B8] transition-colors"
                         >
+                            ${selectOptions}
+                        </select>
                     </div>
 
                     <div class="sm:w-2/12 flex sm:justify-end">
@@ -437,6 +312,7 @@
                     </div>
                 `;
 
+                // On recrée le fichier caché pour que le formulaire puisse l'envoyer
                 const fileInput = document.createElement('input');
                 fileInput.type = 'file';
                 fileInput.name = `items[${index}][file]`;

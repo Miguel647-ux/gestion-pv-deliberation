@@ -29,70 +29,32 @@ class StoreDeliberationPvRequest extends FormRequest
     }
 
     public function rules(): array
-    {
-        return [
-            'academic_year_id' => ['required', 'integer', 'exists:academic_years,id'],
-            'program_id'       => ['required', 'integer', 'exists:programs,id'],
-            'level_id'         => ['required', 'integer', 'exists:levels,id'],
-            'specialty'        => ['nullable', 'string', Rule::in(DeliberationPv::SPECIALTIES_IG)],
-            'deliberation_date'=> ['required', 'date'],
+{
+    return [
+        'academic_year_id' => ['required', 'integer', 'exists:academic_years,id'],
+        'deliberation_date'=> ['required', 'date'],
+        'items'            => ['required', 'array', 'min:1'],
+        'items.*.class_id' => ['required', 'integer', 'exists:class_rooms,id'],
+        'items.*.file'     => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
+    ];
+}
 
-            // Dépôt multi-fichiers
-            'items'               => ['required', 'array', 'min:1'],
-            'items.*.class_name'  => ['required', 'string', 'max:100'],
-            'items.*.file'        => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
-        ];
-    }
-
-    public function after(): array
+public function after(): array
 {
     return [
         function (Validator $validator) {
-            // 1. Cohérence niveau
-            if ($validator->errors()->has('level_id')) {
-                return;
-            }
-
-            $level = Level::find($this->input('level_id'));
-
-            // 2. Spécialité
-            if ($this->filled('specialty')) {
-                $programId = $this->input('program_id');
-                $program = $programId ? Program::find($programId) : null;
-
-                if ($program && $program->code !== DeliberationPv::IG_CODE) {
-                    $validator->errors()->add(
-                        'specialty',
-                        "La spécialité n'est autorisée que pour la filière Informatique de gestion (IG)."
-                    );
-                } elseif ($level && ! in_array($level->code, DeliberationPv::SPECIALTY_LEVELS, true)) {
-                    $validator->errors()->add(
-                        'specialty',
-                        "La spécialité ne s'applique qu'au niveau Licence 3 (L3)."
-                    );
-                }
-            }
-
-            // 3. Doublons DANS LE LOT (class_name + toutes les clés métier)
             $items = $this->input('items', []);
-            if (! is_array($items)) {
-                return;
-            }
+            if (! is_array($items)) return;
 
             $seen = [];
             foreach ($items as $index => $item) {
-                $name = trim((string) ($item['class_name'] ?? ''));
-                if ($name === '') {
-                    continue;
-                }
+                $classId = (int) ($item['class_id'] ?? 0);
+                if ($classId === 0) continue;
 
-                if (isset($seen[$name])) {
-                    $validator->errors()->add(
-                        "items.$index.class_name",
-                        "Le nom de classe « $name » est déjà utilisé dans ce lot. Chaque PV doit avoir une classe unique."
-                    );
+                if (isset($seen[$classId])) {
+                    $validator->errors()->add("items.$index.class_id", "Cette classe est déjà utilisée dans ce lot.");
                 }
-                $seen[$name] = true;
+                $seen[$classId] = true;
             }
         },
     ];

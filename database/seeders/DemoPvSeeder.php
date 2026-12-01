@@ -3,9 +3,8 @@
 namespace Database\Seeders;
 
 use App\Models\AcademicYear;
+use App\Models\ClassRoom;
 use App\Models\DeliberationPv;
-use App\Models\Level;
-use App\Models\Program;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Storage;
@@ -15,10 +14,12 @@ class DemoPvSeeder extends Seeder
     public function run(): void
     {
         $year    = AcademicYear::where('is_active', true)->firstOrFail();
-        $ig      = Program::where('code', 'IG')->firstOrFail();
-        $l3      = Level::where('code', 'L3')->firstOrFail();
+        
+        // On récupère le CD de la filière IG pour lui attribuer les PV
+        $ig      = \App\Models\Program::where('code', 'IG')->firstOrFail();
         $cdIg    = User::where('role', 'cd')->where('program_id', $ig->id)->firstOrFail();
 
+        // Un faux fichier PDF basique pour la démo
         $pdf = <<<PDF
 %PDF-1.4
 1 0 obj
@@ -43,42 +44,28 @@ startxref
 %%EOF
 PDF;
 
-        $pvs = [
-    [
-        'level_code'    => 'L2',
-        'class_name'    => 'L2 IG A',
-        'specialty'     => null,
-        'file'          => 'pvs/demo_l2.pdf',
-    ],
-    [
-        'level_code'    => 'L3',
-        'class_name'    => 'L3 IG-ARI A',
-        'specialty'     => 'ARI',
-        'file'          => 'pvs/demo_ari.pdf',
-    ],
-    [
-        'level_code'    => 'L3',
-        'class_name'    => 'L3 IG-AIP A',
-        'specialty'     => 'AIP',
-        'file'          => 'pvs/demo_aip.pdf',
-    ],
-];
+        // On cherche les VRAIES classes qu'on a créées dans ClassRoomSeeder
+        $demoClasses = ['IG2-A', 'IG3-ARI', 'IG3-AIP'];
 
-        foreach ($pvs as $data) {
-            Storage::disk('local')->put($data['file'], $pdf);
+        foreach ($demoClasses as $index => $className) {
+            $class = ClassRoom::where('name', $className)->firstOrFail();
+            
+            $filePath = "pvs/demo_{$index}.pdf";
+            Storage::disk('local')->put($filePath, $pdf);
 
             DeliberationPv::updateOrCreate(
                 [
                     'academic_year_id' => $year->id,
-                    'program_id'       => $ig->id,
-                    'level_id'         => $l3->id,
-                    'class_name'       => $data['class_name'],
+                    'class_id'         => $class->id, // On utilise l'ID de la classe
                 ],
                 [
-                    'specialty'         => $data['specialty'],
+                    'program_id'        => $class->program_id, // Déduit
+                    'level_id'          => $class->level_id,   // Déduit
+                    'class_name'        => $class->name,       // Ex: IG2-A
+                    'specialty'         => $class->specialty,  // Déduit (ARI, AIP ou null)
                     'deliberation_date' => '2026-07-15',
-                    'file_path'         => $data['file'],
-                    'file_name'         => basename($data['file']),
+                    'file_path'         => $filePath,
+                    'file_name'         => basename($filePath),
                     'file_type'         => 'application/pdf',
                     'file_size'         => strlen($pdf),
                     'status'            => DeliberationPv::STATUS_SOUMIS,
@@ -87,6 +74,6 @@ PDF;
             );
         }
 
-        $this->command->info('PV de démo créés : 3 (L2 IG A, L3 IG ARI et L3 IG AIP)');
+        $this->command->info('PV de démo créés : 3 (IG2-A, IG3-ARI, IG3-AIP)');
     }
 }

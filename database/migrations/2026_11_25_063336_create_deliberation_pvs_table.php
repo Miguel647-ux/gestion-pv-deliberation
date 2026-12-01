@@ -17,6 +17,7 @@ return new class extends Migration
 $table->foreignId('academic_year_id')->constrained()->restrictOnDelete();
 $table->foreignId('program_id')->constrained()->restrictOnDelete();
 $table->foreignId('level_id')->constrained()->restrictOnDelete();
+$table->foreignId('class_id')->nullable()->constrained('class_rooms')->nullOnDelete();
 
 $table->string('class_name');              // ex. « L3 IG-ARI A »
 $table->string('specialty')->nullable();   // 'ARI' | 'AIP' | null
@@ -28,7 +29,7 @@ $table->string('file_type');
 $table->unsignedBigInteger('file_size');
 
 $table->string('status')->default('soumis');
-$table->foreignId('created_by')->constrained('users')->restrictOnDelete();
+$table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
 $table->timestamp('archived_at')->nullable();
 
 $table->timestamps();

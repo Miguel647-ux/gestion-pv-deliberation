@@ -1,7 +1,76 @@
 <x-app-layout>
     <div class="w-full space-y-6">
+        
+        <!-- Messages Flash (Succès / Erreur) -->
+        @if (session('success'))
+            <div class="p-4 bg-green-50 text-green-800 border border-green-200 rounded-2xl text-[13.5px] font-medium">
+                {{ session('success') }}
+            </div>
+        @endif
+        @if (session('error'))
+            <div class="p-4 bg-red-50 text-red-800 border border-red-200 rounded-2xl text-[13.5px] font-medium">
+                {{ session('error') }}
+            </div>
+        @endif
+
+        <!-- Section Formulaire de création -->
         <section class="bg-white rounded-2xl border border-slate-100 shadow-[0_1px_4px_rgba(15,23,42,0.04)] p-6">
-            <!-- Header inside card -->
+            <div class="pb-4 mb-4 border-b border-slate-100">
+                <h2 class="text-[16px] font-bold text-slate-900">Ajouter un utilisateur</h2>
+                <p class="text-[13px] text-slate-500 mt-1">Créez un nouvel accès pour un Chef de Département (CD) ou un Administrateur (DA).</p>
+            </div>
+
+            <form method="POST" action="{{ route('admin.users.store') }}" class="grid grid-cols-1 md:grid-cols-5 gap-4 items-start">
+                @csrf
+                
+                <div class="flex flex-col gap-1.5">
+                    <label class="text-[13px] font-medium text-slate-700">Nom complet</label>
+                    <input type="text" name="name" value="{{ old('name') }}" required class="w-full h-10 px-3 bg-white border border-slate-200 rounded-lg text-[13px] focus:outline-none focus:ring-2 focus:ring-[#1438B8]/20 focus:border-[#1438B8]">
+                    @error('name') <span class="text-[12px] text-red-500">{{ $message }}</span> @enderror
+                </div>
+
+                <div class="flex flex-col gap-1.5">
+                    <label class="text-[13px] font-medium text-slate-700">Adresse e-mail</label>
+                    <input type="email" name="email" value="{{ old('email') }}" required class="w-full h-10 px-3 bg-white border border-slate-200 rounded-lg text-[13px] focus:outline-none focus:ring-2 focus:ring-[#1438B8]/20 focus:border-[#1438B8]">
+                    @error('email') <span class="text-[12px] text-red-500">{{ $message }}</span> @enderror
+                </div>
+
+                <div class="flex flex-col gap-1.5">
+                    <label class="text-[13px] font-medium text-slate-700">Mot de passe</label>
+                    <input type="password" name="password" required class="w-full h-10 px-3 bg-white border border-slate-200 rounded-lg text-[13px] focus:outline-none focus:ring-2 focus:ring-[#1438B8]/20 focus:border-[#1438B8]">
+                    @error('password') <span class="text-[12px] text-red-500">{{ $message }}</span> @enderror
+                </div>
+
+                <div class="flex flex-col gap-1.5">
+                    <label class="text-[13px] font-medium text-slate-700">Rôle</label>
+                    <select name="role" id="role-select" required class="w-full h-10 px-3 bg-white border border-slate-200 rounded-lg text-[13px] focus:outline-none focus:ring-2 focus:ring-[#1438B8]/20 focus:border-[#1438B8]">
+                        <option value="cd" @selected(old('role') === 'cd')>CD (Chef de filière)</option>
+                        <option value="da" @selected(old('role') === 'da')>DA (Administrateur)</option>
+                    </select>
+                    @error('role') <span class="text-[12px] text-red-500">{{ $message }}</span> @enderror
+                </div>
+
+                <div class="flex flex-col gap-1.5" id="program-select-wrapper">
+                    <label class="text-[13px] font-medium text-slate-700">Filière assignée</label>
+                    <select name="program_id" class="w-full h-10 px-3 bg-white border border-slate-200 rounded-lg text-[13px] focus:outline-none focus:ring-2 focus:ring-[#1438B8]/20 focus:border-[#1438B8]">
+                        <option value="">Sélectionner une filière...</option>
+                        @foreach($programs as $program)
+                            <option value="{{ $program->id }}" @selected(old('program_id') == $program->id)>{{ $program->name }} ({{ $program->code }})</option>
+                        @endforeach
+                    </select>
+                    @error('program_id') <span class="text-[12px] text-red-500">{{ $message }}</span> @enderror
+                </div>
+
+                <div class="md:col-span-5 mt-2">
+                    <button type="submit" class="px-6 py-2.5 bg-[#1438B8] text-white rounded-lg font-semibold text-[13px] hover:bg-[#102E99] transition-colors shadow-sm">
+                        Enregistrer l'utilisateur
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Section Tableau des utilisateurs -->
+        <section class="bg-white rounded-2xl border border-slate-100 shadow-[0_1px_4px_rgba(15,23,42,0.04)] p-6">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-100">
                 <div>
                     <h1 class="text-[20px] font-bold text-slate-900 tracking-tight">
@@ -11,16 +80,8 @@
                         Liste institutionnelle des accès autorisés et affectation des filières ({{ count($users) }} comptes).
                     </p>
                 </div>
-
-                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#EEF2FF] text-[#1438B8] text-[12px] font-medium self-start sm:self-auto">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
-                    </svg>
-                    <span>Registre en lecture seule</span>
-                </span>
             </div>
 
-            <!-- Users Table -->
             <div class="w-full overflow-x-auto mt-2">
                 <table class="w-full text-left border-collapse">
                     <thead>
@@ -29,7 +90,7 @@
                             <th class="py-3.5 px-4" scope="col">Adresse e-mail</th>
                             <th class="py-3.5 px-4" scope="col">Rôle</th>
                             <th class="py-3.5 px-4" scope="col">Filière assignée</th>
-                            <th class="py-3.5 pl-4 text-right" scope="col">Statut</th>
+                            <th class="py-3.5 pl-4 text-right" scope="col">Actions</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100 text-[13.5px]">
@@ -61,9 +122,19 @@
                                     @endif
                                 </td>
                                 <td class="py-4 pl-4 text-right whitespace-nowrap">
-                                    <span class="inline-flex items-center px-2.5 py-1 rounded-md text-[12px] font-medium bg-[#A7F3D0]/60 text-[#065F46]">
-                                        Actif
-                                    </span>
+                                    @if($user->id !== auth()->id())
+                                        <form method="POST" action="{{ route('admin.users.destroy', $user) }}" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cet utilisateur ? Cette action est irréversible.');" class="inline-block">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="inline-flex items-center px-3 py-1.5 bg-red-50 text-red-600 hover:bg-red-100 rounded-md text-[12px] font-medium transition-colors">
+                                                Supprimer
+                                            </button>
+                                        </form>
+                                    @else
+                                        <span class="inline-flex items-center px-3 py-1.5 text-slate-400 text-[12px] italic">
+                                            Vous-même
+                                        </span>
+                                    @endif
                                 </td>
                             </tr>
                         @empty
@@ -78,4 +149,23 @@
             </div>
         </section>
     </div>
+
+    <!-- Script pour masquer la filière si on choisit DA -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const roleSelect = document.getElementById('role-select');
+            const programWrapper = document.getElementById('program-select-wrapper');
+
+            function toggleProgramField() {
+                if (roleSelect.value === 'da') {
+                    programWrapper.style.display = 'none';
+                } else {
+                    programWrapper.style.display = 'flex';
+                }
+            }
+
+            roleSelect.addEventListener('change', toggleProgramField);
+            toggleProgramField(); // Exécuter au chargement
+        });
+    </script>
 </x-app-layout>

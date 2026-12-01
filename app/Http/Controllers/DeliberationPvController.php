@@ -9,6 +9,7 @@ use App\Models\AuditLog;
 use App\Models\DeliberationPv;
 use App\Models\Level;
 use App\Models\Program;
+use App\Models\ClassRoom;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -53,80 +54,71 @@ class DeliberationPvController extends Controller
     }
 
     public function create()
-    {
-        $this->authorize('create', DeliberationPv::class);
+{
+    $this->authorize('create', DeliberationPv::class);
+    $user = auth()->user();
 
-        return view('pvs.create', [
-            'programs' => Program::orderBy('name')->get(),
-            'academicYears' => AcademicYear::orderByDesc('id')->get(),
-            'levels' => Level::orderBy('id')->get(),
-            'specialties' => DeliberationPv::SPECIALTIES_IG,
-        ]);
+    // Le DA voit toutes les classes, le CD ne voit que celles de sa filière
+    $classesQuery = ClassRoom::orderBy('name');
+    if (! $user->isDa()) {
+        $classesQuery->where('program_id', $user->program_id);
     }
+
+    return view('pvs.create', [
+        'academicYears' => AcademicYear::orderByDesc('id')->get(),
+        'classes'       => $classesQuery->get(),
+    ]);
+}
 
     public function store(StoreDeliberationPvRequest $request)
-    {
-        $this->authorize('create', DeliberationPv::class);
+{
+    $this->authorize('create', DeliberationPv::class);
+    $user = $request->user();
+    $data = $request->validated();
 
-        $user = $request->user();
-        $data = $request->validated();
+    $createdPvs = DB::transaction(function () use ($data, $user) {
+        $items = [];
+        foreach ($data['items'] as $item) {
+            $class = ClassRoom::findOrFail($item['class_id']);
 
-        $programId = $user->isDa() ? $data['program_id'] : $user->program_id;
-        $program = Program::findOrFail($programId);
-        $level = Level::findOrFail($data['level_id']);
+            $exists = DeliberationPv::where('academic_year_id', $data['academic_year_id'])
+                ->where('class_id', $class->id)
+                ->exists();
 
-        $specialty = DeliberationPv::specialtyApplies($program->code, $level->code)
-            ? ($data['specialty'] ?? null)
-            : null;
-
-        $createdPvs = DB::transaction(function () use ($data, $programId, $specialty, $user) {
-            $items = [];
-
-            foreach ($data['items'] as $item) {
-                $className = trim($item['class_name']);
-                $exists = DeliberationPv::where('academic_year_id', $data['academic_year_id'])
-            ->where('program_id', $programId)
-            ->where('level_id', $data['level_id'])
-            ->where('class_name', $className)
-            ->exists();
-
-        if ($exists) {
-            throw ValidationException::withMessages([
-                'items' => "Un PV existe déjà pour la classe « $className » dans cette année/filière/niveau.",
-            ]);
-        }
-                /** @var \Illuminate\Http\UploadedFile $uploadedFile */
-                $uploadedFile = $item['file'];
-                $storedPath = $uploadedFile->store('private/pvs', 'local');
-
-                $pv = DeliberationPv::create([
-                    'academic_year_id' => $data['academic_year_id'],
-                    'program_id' => $programId,
-                    'level_id' => $data['level_id'],
-                    'class_name' => trim($item['class_name']),
-                    'specialty' => $specialty,
-                    'deliberation_date' => $data['deliberation_date'],
-                    'file_path' => $storedPath,
-                    'file_name' => $uploadedFile->getClientOriginalName(),
-                    'file_type' => $uploadedFile->getMimeType() ?? $uploadedFile->getClientMimeType(),
-                    'file_size' => $uploadedFile->getSize(),
-                    'status' => DeliberationPv::STATUS_SOUMIS,
-                    'created_by' => $user->id,
+            if ($exists) {
+                throw ValidationException::withMessages([
+                    'items' => "Un PV existe déjà pour la classe « {$class->name} » cette année.",
                 ]);
-
-                $this->logAction($user->id, AuditLog::ACTION_CREATED, $pv, "PV {$pv->class_name} soumis");
-                $items[] = $pv;
             }
 
-            return $items;
-        });
+            $uploadedFile = $item['file'];
+            $storedPath = $uploadedFile->store('private/pvs', 'local');
 
-        $count = count($createdPvs);
+            $pv = DeliberationPv::create([
+                'academic_year_id'  => $data['academic_year_id'],
+                'class_id'          => $class->id,
+                'program_id'        => $class->program_id, // déduit
+                'level_id'          => $class->level_id,   // déduit
+                'class_name'        => $class->name,
+                'specialty'         => $class->specialty,  // déduit
+                'deliberation_date' => $data['deliberation_date'],
+                'file_path'         => $storedPath,
+                'file_name'         => $uploadedFile->getClientOriginalName(),
+                'file_type'         => $uploadedFile->getMimeType() ?? $uploadedFile->getClientMimeType(),
+                'file_size'         => $uploadedFile->getSize(),
+                'status'            => DeliberationPv::STATUS_SOUMIS,
+                'created_by'        => $user->id,
+            ]);
 
-        return redirect()
-            ->route('pvs.index')
-            ->with('success', $count > 1 ? "{$count} PV soumis." : 'PV soumis.');
-    }
+            $this->logAction($user->id, AuditLog::ACTION_CREATED, $pv, "PV {$pv->class_name} soumis");
+            $items[] = $pv;
+        }
+        return $items;
+    });
+
+    $count = count($createdPvs);
+    return redirect()->route('pvs.index')->with('success', $count > 1 ? "{$count} PV soumis." : 'PV soumis.');
+}
 
     public function show(Request $request, DeliberationPv $pv)
     {
