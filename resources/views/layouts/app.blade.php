@@ -72,38 +72,7 @@
                     @endif
                 </div>
 
-                <!-- Right Corner: Role Pill + User Profile & Logout -->
-                <div class="flex items-center gap-3 ml-auto">
-                    <div class="hidden sm:inline-flex items-center rounded-full border border-[#1438B8]/25 bg-white p-0.5 text-[12px] font-medium shadow-2xs">
-                        <span class="px-3 py-1 rounded-full bg-[#1438B8] text-white font-semibold">
-                            {{ Auth::user()->isDa() ? 'Direction Académique (DA)' : 'Chef de filière (CD)' }}
-                        </span>
-                        <span class="px-3 py-1 text-slate-600 truncate max-w-[160px]">
-                            {{ Auth::user()->name }}
-                        </span>
-                    </div>
-
-                    <div
-                        class="w-9 h-9 rounded-full bg-[#1438B8] text-white text-[13px] font-bold flex items-center justify-center shrink-0 shadow-2xs select-none"
-                        title="{{ Auth::user()->name }}"
-                    >
-                        {{ mb_strtoupper(mb_substr(Auth::user()->name, 0, 1)) }}
-                    </div>
-
-                    <form method="POST" action="{{ route('logout') }}" class="inline">
-                        @csrf
-                        <button
-                            type="submit"
-                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-slate-200 bg-white hover:border-red-200 hover:bg-red-50 text-[12px] font-medium text-slate-600 hover:text-red-600 transition-colors cursor-pointer shadow-2xs"
-                            title="Se déconnecter de l'application"
-                        >
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
-                            </svg>
-                            <span class="hidden md:inline">Déconnexion</span>
-                        </button>
-                    </form>
-                </div>
+                
             </header>
 
             <!-- Session Alerts -->
