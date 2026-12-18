@@ -1,22 +1,46 @@
 <x-app-layout>
     <div class="w-full space-y-6">
-        <!-- Dashboard Subheader + Quick Actions -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-                <h1 class="text-[18px] font-bold text-slate-900 tracking-tight">
-                    Tableau de bord
+
+        @php
+            // Calcul du pourcentage pour le graphique circulaire
+            $percentArchived = $stats['total'] > 0 ? round(($stats['archive'] / $stats['total']) * 100) : 0;
+
+    // Tableau de couleurs vives pour distinguer les filières
+    $chartColors = ['#1438B8', '#15803d', '#eab308', '#ea580c', '#9333ea', '#db2777', '#0ea5e9', '#64748b'];
+    $currentOffset = 0;
+        @endphp
+
+                <!-- Bandeau ENEAM + actions rapides -->
+        <section class="bg-[#1438B8] rounded-2xl px-6 py-6 sm:px-8 flex flex-col md:flex-row md:items-center gap-6">
+                       <div
+                class="shrink-0 bg-white flex items-center justify-center overflow-hidden"
+                style="width:110px;height:104px;border-radius:50%;"
+            >
+                <img
+                    src="{{ asset('images/logo-eneam.png') }}"
+                    alt="Logo de l'ENEAM"
+                    style="width:100%;height:100%;object-fit:contain;"
+                >
+            </div>
+
+            <div class="flex-1 min-w-0">
+                <p class="text-[13px] text-blue-100">
+                    {{ Auth::user()->isDa() ? 'Direction Académique' : 'Chef Département' }}
+                </p>
+                <h1 class="text-[22px] sm:text-[26px] font-bold text-white leading-tight mt-1">
+                    École Nationale d'Économie Appliquée et de Management
                 </h1>
-                <p class="text-[13px] text-slate-500 mt-0.5">
-                    Synthèse documentaire globale des procès-verbaux de l'ENEAM.
+                <p class="text-[13px] text-blue-100 mt-1.5">
+                    Synthèse des procès-verbaux de délibération
                 </p>
             </div>
 
-            <div class="flex flex-wrap items-center gap-3">
+            <div class="flex flex-wrap items-center gap-3 md:self-end">
                 <a
                     href="{{ route('pvs.index') }}"
-                    class="inline-flex items-center gap-2 bg-[#E5E7EB]/80 hover:bg-[#E5E7EB] text-slate-700 font-medium text-[13px] px-4 py-2.5 rounded-lg transition-colors"
+                    class="inline-flex items-center gap-2 bg-white/15 hover:bg-white/25 text-white font-medium text-[13px] px-4 py-2.5 rounded-lg transition-colors"
                 >
-                    <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
                     </svg>
                     <span>Rechercher un PV</span>
@@ -25,19 +49,19 @@
                 @can('create', \App\Models\DeliberationPv::class)
                     <a
                         href="{{ route('pvs.create') }}"
-                        class="inline-flex items-center gap-2 bg-[#1438B8] hover:bg-[#102E99] text-white font-semibold text-[13px] px-4 py-2.5 rounded-lg transition-colors shadow-2xs"
+                        class="inline-flex items-center gap-2 bg-white hover:bg-blue-50 text-[#1438B8] font-semibold text-[13px] px-4 py-2.5 rounded-lg transition-colors"
                     >
-                        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
                         </svg>
                         <span>Ajouter des PV</span>
                     </a>
                 @endcan
             </div>
-        </div>
+        </section>
 
         <!-- 4 KPI Cards -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+               <div class="grid grid-cols-1 {{ Auth::user()->isDa() ? 'md:grid-cols-3' : '' }} gap-6 mt-6">
             <!-- Total des PV -->
             <div class="bg-white rounded-2xl border border-slate-100 shadow-[0_1px_4px_rgba(15,23,42,0.04)] p-5 flex items-start justify-between gap-3">
                 <div>
@@ -107,144 +131,88 @@
                 </div>
             </div>
         </div>
-
-        @php
-            $anneesChrono = collect($stats['parAnnee'])->sortBy('label')->values();
-            $maxAnnee = max(1, (int) ($anneesChrono->max('total') ?? 0));
-            $yStep = max(1, (int) ceil($maxAnnee / 4));
-            $yMax = $yStep * 4;
-            $yTicks = [$yMax, $yStep * 3, $yStep * 2, $yStep, 0];
-
-            $filieresList = collect($stats['parFiliere'])->values();
-            $maxFiliere = max(1, (int) ($filieresList->max('total') ?? 0));
-            $xStep = max(1, (int) ceil($maxFiliere / 3));
-            $xMax = $xStep * 3;
-            $xTicks = [0, $xStep, $xStep * 2, $xMax];
-        @endphp
-
-        <!-- 2 Graphiques côte à côte -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <!-- Graphique 1 : PV Par Année Académique (Barres verticales bleu royal) -->
-            <section class="bg-white rounded-2xl border border-slate-100 shadow-[0_1px_4px_rgba(15,23,42,0.04)] p-6 flex flex-col">
-                <div class="mb-5">
-                    <h2 class="text-[16px] font-bold text-slate-900">PV Par Année Académique</h2>
-                    <p class="text-[12.5px] text-slate-500 mt-0.5">Volume de procès-verbaux enregistrés par rentrée</p>
+      <!-- Nouveaux Graphiques -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6">
+            
+                        <!-- 1. Graphique Circulaire (Donut) par Filière -->
+            @if(Auth::user()->isDa())
+                        <div class="bg-white rounded-2xl border border-slate-100 shadow-[0_1px_4px_rgba(15,23,42,0.04)] p-6 flex flex-col justify-between min-h-[320px]">
+                <div>
+                    <h3 class="text-[15px] font-bold text-slate-900">Répartition par Filière</h3>
+                    <p class="text-[12px] text-slate-500">Proportion des PV par département</p>
                 </div>
-
-                @if($anneesChrono->isEmpty())
-                    <div class="flex-1 min-h-[240px] flex items-center justify-center text-[13px] text-slate-400 italic">
-                        Aucune session académique répertoriée.
-                    </div>
-                @else
-                    <div class="flex-1 flex flex-col justify-end pt-2">
-                        <div class="flex gap-3">
-                            <!-- Y-axis ticks -->
-                            <div class="flex flex-col justify-between h-[210px] text-[11px] text-slate-400 font-medium pr-1 text-right select-none">
-                                @foreach($yTicks as $tick)
-                                    <span class="leading-none -translate-y-1">{{ $tick }}</span>
+                
+                <div class="flex items-center justify-center py-4 flex-1">
+                    <div class="relative w-36 h-36 flex items-center justify-center">
+                        <svg class="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
+                            @if($stats['total'] > 0)
+                                @foreach($stats['parFiliere'] as $index => $item)
+                                    @php
+                                        $percent = ($item->total / $stats['total']) * 100;
+                                        // On récupère une couleur en bouclant si on a plus de 8 filières
+                                        $color = $chartColors[$index % count($chartColors)];
+                                        
+                                        // Calcul de l'espace vide et de la position du segment
+                                        $dashArray = $percent . " " . (100 - $percent);
+                                        $dashOffset = 100 - $currentOffset;
+                                        
+                                        $currentOffset += $percent;
+                                    @endphp
+                                    <!-- Segment de la filière -->
+                                    <circle cx="18" cy="18" r="16" fill="none" 
+                                            stroke="{{ $color }}" stroke-width="4" 
+                                            stroke-dasharray="{{ $dashArray }}" 
+                                            stroke-dashoffset="{{ $dashOffset }}" 
+                                            stroke-linecap="round"></circle>
                                 @endforeach
-                            </div>
-
-                            <!-- Plot area -->
-                            <div class="relative flex-1 h-[210px] border-l border-b border-slate-200">
-                                <!-- Horizontal gridlines -->
-                                <div class="absolute inset-0 flex flex-col justify-between pointer-events-none">
-                                    @foreach($yTicks as $tick)
-                                        <div class="w-full border-t {{ $loop->last ? 'border-transparent' : 'border-slate-100' }}"></div>
-                                    @endforeach
-                                </div>
-
-                                <!-- Vertical bars -->
-                                <div class="relative z-10 h-full flex items-end justify-around gap-4 px-4 sm:px-6">
-                                    @foreach($anneesChrono as $annee)
-                                        @php
-                                            $barHeightPct = $yMax > 0 ? round(($annee->total / $yMax) * 100, 1) : 0;
-                                        @endphp
-                                        <div class="flex-1 max-w-[56px] h-full flex flex-col justify-end items-center group">
-                                            <span class="text-[11px] font-semibold text-slate-700 mb-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                                                {{ $annee->total }}
-                                            </span>
-                                            <div
-                                                class="w-full bg-[#1438B8] hover:bg-[#102E99] rounded-t-lg transition-all duration-300"
-                                                style="height: {{ $barHeightPct }}%;"
-                                                title="{{ $annee->label }} : {{ $annee->total }} PV"
-                                            ></div>
-                                        </div>
-                                    @endforeach
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- X-axis labels -->
-                        <div class="flex gap-3 mt-2">
-                            <div class="w-6 shrink-0"></div>
-                            <div class="flex-1 flex justify-around gap-4 px-4 sm:px-6">
-                                @foreach($anneesChrono as $annee)
-                                    <span class="flex-1 max-w-[56px] text-center text-[11.5px] font-medium text-slate-500 truncate">
-                                        {{ $annee->label }}
-                                    </span>
-                                @endforeach
-                            </div>
+                            @else
+                                <!-- Fond gris si aucun PV -->
+                                <circle cx="18" cy="18" r="16" fill="none" stroke="#f1f5f9" stroke-width="4"></circle>
+                            @endif
+                        </svg>
+                        <div class="absolute flex flex-col items-center">
+                            <span class="text-2xl font-bold text-slate-900">{{ $stats['total'] }}</span>
+                            <span class="text-[10px] text-slate-500 uppercase font-semibold">PV Total</span>
                         </div>
                     </div>
-                @endif
-            </section>
-
-            <!-- Graphique 2 : PV Par Filière (Barres horizontales cyan) -->
-            <section class="bg-white rounded-2xl border border-slate-100 shadow-[0_1px_4px_rgba(15,23,42,0.04)] p-6 flex flex-col">
-                <div class="mb-5">
-                    <h2 class="text-[16px] font-bold text-slate-900">PV Par Filière</h2>
-                    <p class="text-[12.5px] text-slate-500 mt-0.5">Répartition documentaire sur les filières de l'ENEAM</p>
                 </div>
+            
 
-                @if($filieresList->isEmpty())
-                    <div class="flex-1 min-h-[240px] flex items-center justify-center text-[13px] text-slate-400 italic">
-                        Aucune donnée de filière enregistrée.
-                    </div>
-                @else
-                    <div class="flex-1 flex flex-col justify-between">
-                        <div class="relative space-y-2.5">
-                            @foreach($filieresList as $filiere)
-                                @php
-                                    $barWidthPct = $xMax > 0 ? round(($filiere->total / $xMax) * 100, 1) : 0;
-                                @endphp
-                                <div class="grid grid-cols-12 items-center gap-3 group">
-                                    <div
-                                        class="col-span-5 text-right text-[12px] text-slate-600 font-medium truncate"
-                                        title="{{ $filiere->name }} ({{ $filiere->code }})"
-                                    >
-                                        {{ $filiere->name }}
-                                    </div>
-                                    <div class="col-span-7 relative h-6 flex items-center border-l border-slate-200">
-                                        <div
-                                            class="h-5 bg-[#38C6FF] group-hover:bg-[#0EA5E9] rounded-r-md transition-all duration-300"
-                                            style="width: {{ $barWidthPct }}%;"
-                                            title="{{ $filiere->name }} : {{ $filiere->total }} PV"
-                                        ></div>
-                                        <span class="ml-2 text-[11px] font-semibold text-slate-600">
-                                            {{ $filiere->total }}
-                                        </span>
-                                    </div>
-                                </div>
-                            @endforeach
+                <!-- Légende -->
+                <div class="grid grid-cols-2 gap-x-2 gap-y-1.5 text-[11px] border-t border-slate-100 pt-3 mt-auto max-h-[80px] overflow-y-auto">
+                    @foreach($stats['parFiliere'] as $index => $item)
+                        <div class="flex items-center gap-1.5 truncate">
+                            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: {{ $chartColors[$index % count($chartColors)] }}"></span>
+                            <span class="text-slate-600 truncate">{{ $item->code }} ({{ $item->total }})</span>
                         </div>
+                    @endforeach
+                </div>
+            </div>
+            @endif
 
-                        <!-- X-axis scale -->
-                        <div class="grid grid-cols-12 gap-3 mt-3 pt-1.5">
-                            <div class="col-span-5"></div>
-                            <div class="col-span-7 flex justify-between text-[11px] text-slate-400 font-medium border-t border-slate-200 pt-1.5 select-none">
-                                @foreach($xTicks as $tick)
-                                    <span>{{ $tick }}</span>
-                                @endforeach
-                            </div>
+           
+
+            <!-- 3. Couverture annuelle -->
+            <div class="bg-white rounded-2xl border border-slate-100 shadow-[0_1px_4px_rgba(15,23,42,0.04)] p-6 flex flex-col min-h-[320px]">
+                <h3 class="text-[15px] font-bold text-slate-900 mb-1">Couverture annuelle</h3>
+                <p class="text-[12px] text-slate-500 mb-5">PV enregistrés par année académique</p>
+                
+                <div class="space-y-3 flex-1 overflow-y-auto">
+                    @forelse($stats['parAnnee'] as $item)
+                        <div class="flex justify-between items-center bg-slate-50 p-3 rounded-lg border border-slate-100">
+                            <span class="font-medium text-slate-700">{{ $item->label }}</span>
+                            <span class="bg-white border border-slate-200 text-slate-700 text-[12px] font-bold px-2.5 py-1 rounded-md shadow-sm">{{ $item->total }} PV</span>
                         </div>
-                    </div>
-                @endif
-            </section>
+                    @empty
+                        <p class="text-sm text-slate-400 italic">Aucune donnée.</p>
+                    @endforelse
+                </div>
+            </div>
+
         </div>
 
         <!-- Derniers PV répertoriés (préservé de l'ancien dashboard) -->
-        <section class="bg-white rounded-2xl border border-slate-100 shadow-[0_1px_4px_rgba(15,23,42,0.04)] p-6">
+        <section class="bg-white rounded-2xl border border-slate-100 shadow-[0_1px_4px_rgba(15,23,42,0.04)] p-6 mt-6">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100">
                 <div>
                     <h2 class="text-[16px] font-bold text-slate-900">Derniers PV répertoriés</h2>

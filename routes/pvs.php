@@ -5,7 +5,6 @@ use App\Http\Controllers\DeliberationPvController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth'])->group(function () {
-    Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
     Route::prefix('pvs')->name('pvs.')->group(function () {
         Route::get('/', [DeliberationPvController::class, 'index'])->name('index');

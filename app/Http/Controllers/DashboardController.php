@@ -8,10 +8,9 @@ use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
 {
-    public function __invoke(Request $request)
+    public function index(Request $request) // <-- C'est bien 'index'
     {
         $user = $request->user();
-
         $baseQuery = DeliberationPv::query()->visibleTo($user);
 
         $total = (clone $baseQuery)->count();
